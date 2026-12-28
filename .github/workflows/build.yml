@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -9,7 +11,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: mkdir -p app/src/main/assets && curl -fL -o app/src/main/assets/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: debug-keystore }
+      - run: |
+          mkdir -p app/src/main/assets
+          curl -fL -o app/src/main/assets/heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task
+          curl -fL -o app/src/main/assets/full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
       - run: gradle :app:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: MotionTracker-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PoseForge.apk
+          gh release create v0.2.${{ github.run_number }} PoseForge.apk --title "PoseForge 0.2.${{ github.run_number }}" --notes "Video and live tracking, 3D preview, GLB export. Early test build."
+        env: { GH_TOKEN: "${{ github.token }}" }

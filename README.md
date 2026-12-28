@@ -1,2 +1,2 @@
-# Native AI Motion Tracker
-Get the APK: Actions tab -> latest "Build APK" run -> Artifacts. See PLAN.md.
+# PoseForge
+Download PoseForge.apk from Releases. See PLAN.md.

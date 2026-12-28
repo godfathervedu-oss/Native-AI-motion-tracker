@@ -2,7 +2,7 @@
 
 Offline Android (Kotlin) mocap for game development. Target phone: Galaxy S25 Ultra.
 
-## Done (v0.1)
+## Done (v0.2 PoseForge: live camera, 3D preview, GLB export with Mixamo names)
 Video pick, trim, MediaPipe Pose (heavy) on one person, toggles for travel and turning, JSON export. APK built by GitHub Actions.
 
 ## Next, in order
