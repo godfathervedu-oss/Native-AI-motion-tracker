@@ -36,6 +36,14 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        val crash = java.io.File(filesDir, "crash.txt")
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> crash.writeText(e.stackTraceToString()); android.os.Process.killProcess(android.os.Process.myPid()) }
+        if (crash.exists()) {
+            val report = android.widget.TextView(this).apply { text = crash.readText(); setTextIsSelectable(true); setPadding(32, 96, 32, 32) }
+            crash.delete()
+            setContentView(android.widget.ScrollView(this).apply { addView(report) })
+            return
+        }
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.addJavascriptInterface(Bridge(), "Android")
@@ -60,8 +68,8 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); tilt.enable() }
-    override fun onPause() { super.onPause(); tilt.disable(); if (camera != null) stop() }
+    override fun onResume() { super.onResume(); if (::tilt.isInitialized) tilt.enable() }
+    override fun onPause() { super.onPause(); if (::tilt.isInitialized) tilt.disable(); if (camera != null) stop() }
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
     private fun done(error: String? = null) = runOnUiThread {
