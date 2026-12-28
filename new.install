@@ -1,0 +1,6 @@
+Performing Streamed Install
+adb: failed to install app/build/outputs/apk/debug/app-debug.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+
+Starting: Intent { cmp=app.poseforge/.MainActivity }
+Error type 3
+Error: Activity class {app.poseforge/app.poseforge.MainActivity} does not exist.
