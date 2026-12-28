@@ -1,5 +1,7 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -12,7 +14,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: debug-keystore }
+        with: { path: ci.keystore, key: ci-keystore }
+      - run: test -f ci.keystore || keytool -genkeypair -keystore ci.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=PoseForge
       - run: |
           mkdir -p app/src/main/assets
           curl -fL -o app/src/main/assets/heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task
@@ -20,6 +23,17 @@ jobs:
       - run: npm i --no-save three@0.170.0 esbuild@0.24.0 && npx esbuild web/main.js --bundle --minify --outfile=app/src/main/assets/main.js
       - run: gradle :app:assembleDebug
       - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          curl -fsL -o old.apk https://github.com/godfathervedu-oss/Native-AI-motion-tracker/releases/download/v0.2.3/PoseForge.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, arch: x86_64, script: sh tools/smoke.sh }
+      - name: Publish test results
+        run: |
+          cd out && git init -q && git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm results
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git HEAD:ci-results
+          grep -q ALIVE pid.txt
+      - run: |
           cp app/build/outputs/apk/debug/app-debug.apk PoseForge.apk
-          gh release create v0.2.${{ github.run_number }} PoseForge.apk --title "PoseForge 0.2.${{ github.run_number }}" --notes "Mannequin playback preview, landscape, new UI, trim and smoothing. Early test build."
+          gh release create v0.2.${{ github.run_number }} PoseForge.apk --title "PoseForge 0.2.${{ github.run_number }}" --notes "Fixes the crash on opening. Launch-tested on an Android emulator."
         env: { GH_TOKEN: "${{ github.token }}" }

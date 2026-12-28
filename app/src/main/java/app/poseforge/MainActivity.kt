@@ -44,10 +44,15 @@ class MainActivity : Activity() {
                 val file = r.url.lastPathSegment ?: return null
                 if (r.url.host != "app.local") return null
                 val type = if (file.endsWith("js")) "text/javascript" else if (file.endsWith("html")) "text/html" else "model/gltf-binary"
-                return WebResourceResponse(type, "utf-8", assets.open(file))
+                return try { WebResourceResponse(type, "utf-8", assets.open(file)) }
+                // a missing file (the WebView asks for favicon.ico) must not throw here
+                catch (e: java.io.IOException) { WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), "".byteInputStream()) }
             }
         }
         web.fitsSystemWindows = true
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean { android.util.Log.i("PoseForge", "JS ${m.message()} @${m.lineNumber()}"); return true }
+        }
         setContentView(web)
         web.loadUrl("https://app.local/index.html")
         tilt = object : OrientationEventListener(this) {
