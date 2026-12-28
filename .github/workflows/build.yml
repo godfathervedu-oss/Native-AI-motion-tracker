@@ -17,8 +17,9 @@ jobs:
           mkdir -p app/src/main/assets
           curl -fL -o app/src/main/assets/heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task
           curl -fL -o app/src/main/assets/full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+      - run: npm i --no-save three@0.170.0 esbuild@0.24.0 && npx esbuild web/main.js --bundle --minify --outfile=app/src/main/assets/main.js
       - run: gradle :app:assembleDebug
       - run: |
           cp app/build/outputs/apk/debug/app-debug.apk PoseForge.apk
-          gh release create v0.2.${{ github.run_number }} PoseForge.apk --title "PoseForge 0.2.${{ github.run_number }}" --notes "Video and live tracking, 3D preview, GLB export. Early test build."
+          gh release create v0.2.${{ github.run_number }} PoseForge.apk --title "PoseForge 0.2.${{ github.run_number }}" --notes "Mannequin playback preview, landscape, new UI, trim and smoothing. Early test build."
         env: { GH_TOKEN: "${{ github.token }}" }

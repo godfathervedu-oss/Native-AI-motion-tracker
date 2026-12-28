@@ -2,7 +2,7 @@
 
 Offline Android (Kotlin) mocap for game development. Target phone: Galaxy S25 Ultra.
 
-## Done (v0.2 PoseForge: live camera, 3D preview, GLB export with Mixamo names)
+## Done (v0.3: WebView UI, mannequin preview (web/rig.js), landscape, trim/smoothing, GLB export)
 Video pick, trim, MediaPipe Pose (heavy) on one person, toggles for travel and turning, JSON export. APK built by GitHub Actions.
 
 ## Next, in order
@@ -18,4 +18,4 @@ Video pick, trim, MediaPipe Pose (heavy) on one person, toggles for travel and t
 - A language model does not clean joint numbers well. Motion enhancement should be a small temporal network (denoise/fill gaps), trained on a PC or free cloud notebook from clean animations plus added noise and occlusion.
 
 ## Rig
-Base file has 65 joints with UE-style names, not Mixamo names; 72 animations. Keep character files out of this public repo.
+Base file has 65 joints with UE-style names, not Mixamo names; 72 animations. app/src/main/assets/mannequin.glb is the base file with animations removed.

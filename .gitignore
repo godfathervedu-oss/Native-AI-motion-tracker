@@ -1,5 +1,7 @@
+*.task
+*.fbx
 build/
 .gradle/
-*.task
-*.glb
-*.fbx
+node_modules/
+package*.json
+app/src/main/assets/main.js
